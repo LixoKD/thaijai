@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ไทยช่วยไทย พลัส 60/40 - เครื่องคำนวณและวางแผนงบประมาณอัจฉริยะ</title>
+    <meta name="description" content="คำนวณและวางแผนจำลองค่าใช้จ่ายตามมาตรการกระตุ้นเศรษฐกิจ 'ไทยช่วยไทย พลัส 60/40' รัฐช่วยจ่าย 60% ประชาชนจ่ายเอง 40% สูงสุด 200 บาท/วัน และ 1,000 บาท/เดือน">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="logo-icon">
+                    <rect width="24" height="24" rx="8" fill="url(#logo-grad)" />
+                    <path d="M12 6V18M6 12H18" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <defs>
+                        <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#00f2fe" />
+                            <stop offset="100%" stop-color="#4facfe" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="logo-text">
+                    <h1>ไทยช่วยไทย <span class="badge-plus">พลัส</span> <span class="badge-ratio">60/40</span></h1>
+                    <p class="subtitle">เครื่องคำนวณและวางแผนงบประมาณอัจฉริยะ (1 มิ.ย. - 30 ก.ย. 2569)</p>
+                </div>
+            </div>
+            <div class="header-meta">
+                <span class="active-pulse"></span>
+                <span class="meta-status">ระบบพร้อมใช้งาน</span>
+            </div>
+        </header>
+
+        <!-- Stats Overview Row -->
+        <section class="dashboard-stats" id="stats-overview">
+            <!-- Stat Card 1 -->
+            <div class="stat-card total-benefit">
+                <div class="stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <div class="stat-info">
+                    <p class="stat-label">เงินสนับสนุนรัฐบาลที่ได้รับสะสม</p>
+                    <h3 class="stat-value" id="total-gov-subsidy">0.00 <span class="unit">บาท</span></h3>
+                    <p class="stat-subtext">จากวงเงินรวมสูงสุด 4,000.00 บาท</p>
+                </div>
+                <div class="stat-progress-container">
+                    <div class="stat-progress-bar" id="overall-progress" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Stat Card 2 -->
+            <div class="stat-card total-spent">
+                <div class="stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/><line x1="17" y1="18" x2="17.01" y2="18"/><line x1="7" y1="18" x2="7.01" y2="18"/><path d="M2 10h20"/></svg>
+                </div>
+                <div class="stat-info">
+                    <p class="stat-label">ยอดรวมประชาชนจ่ายจริง</p>
+                    <h3 class="stat-value text-accent" id="total-user-spent">0.00 <span class="unit">บาท</span></h3>
+                    <p class="stat-subtext" id="total-spending-combined">ยอดช็อปรวม 0.00 บาท</p>
+                </div>
+            </div>
+
+            <!-- Stat Card 3 -->
+            <div class="stat-card budget-loss">
+                <div class="stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div class="stat-info">
+                    <p class="stat-label">เงินที่ถูกตัดสิทธิ์สะสม (เสียเปล่า)</p>
+                    <h3 class="stat-value text-warning" id="total-forfeited">0.00 <span class="unit">บาท</span></h3>
+                    <p class="stat-subtext">เงินเหลือทิ้งที่ใช้สิทธิ์ไม่ทันแต่ละเดือน</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Layout Grid -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Column: Interactive Calculator & Recommendations -->
+            <div class="grid-left flex-column">
+                
+                <!-- Live Calculator Card -->
+                <div class="glass-card calculator-card" id="calculator-section">
+                    <div class="card-header">
+                        <div class="card-title-container">
+                            <span class="header-dot cyan-dot"></span>
+                            <h2>เครื่องคำนวณอัจฉริยะ (Live Calculator)</h2>
+                        </div>
+                        <span class="badge">คำนวณแบบจำกัดเพดาน</span>
+                    </div>
+                    <div class="card-body">
+                        
+                        <!-- Main Inputs -->
+                        <div class="input-group-row">
+                            <div class="input-wrapper">
+                                <label for="calc-price" class="input-label">ราคาสินค้า/บริการ (บาท)</label>
+                                <div class="numeric-input-container">
+                                    <span class="currency-prefix">฿</span>
+                                    <input type="number" id="calc-price" min="0" step="0.5" value="333.33" placeholder="ระบุราคาสินค้า">
+                                </div>
+                            </div>
+                            <div class="input-wrapper">
+                                <label for="calc-date" class="input-label">วันที่ต้องการช้อปสินค้า</label>
+                                <input type="date" id="calc-date" min="2026-06-01" max="2026-09-30" value="2026-06-01">
+                            </div>
+                        </div>
+
+                        <!-- Price Slider -->
+                        <div class="slider-wrapper">
+                            <div class="slider-labels">
+                                <span>฿0</span>
+                                <span>฿250</span>
+                                <span class="recommended-mark">฿333.33 (คุ้มสุดรายวัน)</span>
+                                <span>฿500</span>
+                                <span>฿1,000+</span>
+                            </div>
+                            <input type="range" id="price-slider" min="0" max="1000" step="1" value="333">
+                        </div>
+
+                        <!-- Dynamic Calculation Results -->
+                        <div class="calc-results">
+                            <div class="results-visual">
+                                <div class="bar-gov" id="result-bar-gov" style="width: 60%">
+                                    <span class="bar-label">รัฐบาล 60%</span>
+                                </div>
+                                <div class="bar-user" id="result-bar-user" style="width: 40%">
+                                    <span class="bar-label">จ่ายเอง 40%</span>
+                                </div>
+                            </div>
+
+                            <div class="result-details-grid">
+                                <div class="result-item gov-share">
+                                    <p class="result-label">
+                                        <span class="bullet gov-bullet"></span> รัฐช่วยจ่าย 60%
+                                    </p>
+                                    <h4 class="result-amount" id="calc-gov-amount">200.00 <span class="currency">บาท</span></h4>
+                                    <span class="detail-note" id="calc-gov-note">(ประหยัดเต็มโควต้า 200 บ. แล้ว)</span>
+                                </div>
+                                <div class="result-item user-share">
+                                    <p class="result-label">
+                                        <span class="bullet user-bullet"></span> ประชาชนจ่ายเอง
+                                    </p>
+                                    <h4 class="result-amount" id="calc-user-amount">133.33 <span class="currency">บาท</span></h4>
+                                    <span class="detail-note" id="calc-user-note">(40% ปกติ + ส่วนเกินเพดาน)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Warnings & Limit Status -->
+                        <div class="alert-box info" id="calc-status-alert">
+                            <div class="alert-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                            </div>
+                            <div class="alert-content">
+                                <h5 class="alert-title" id="alert-status-title">สถานะความคุ้มค่าสูงสุดรายวัน!</h5>
+                                <p class="alert-desc" id="alert-status-desc">ยอดช้อป 333.33 บาท ช่วยให้คุณได้รับเงินช่วยเหลือเต็มขีดจำกัดสูงสุดรายวัน 200.00 บาทพอดี ทำให้ได้รับสิทธิคุ้มที่สุด</p>
+                            </div>
+                        </div>
+
+                        <!-- Button to add simulation transaction -->
+                        <button type="button" class="btn-primary" id="btn-add-sim">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                            จำลองรายการนี้ลงในงบประมาณ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Intelligent Budget Optimization Tips -->
+                <div class="glass-card optimization-card" id="optimization-section">
+                    <div class="card-header">
+                        <div class="card-title-container">
+                            <span class="header-dot orange-dot"></span>
+                            <h2>คำแนะนำอัจฉริยะ (Smart Maximization Guidelines)</h2>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="tips-grid">
+                            <!-- Tip 1 -->
+                            <div class="tip-item">
+                                <div class="tip-icon green-bg">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                </div>
+                                <div class="tip-info-text">
+                                    <h5>จุดคุ้มที่สุดต่อวัน (Sweet Spot)</h5>
+                                    <p>ช้อปสินค้าชิ้นเดียวหรือรวมกันที่ราคา **333.33 บาท** เพื่อเคลมวงเงินสนับสนุนรัฐบาลได้สูงสุดเต็มโควต้า **200 บาท**</p>
+                                </div>
+                            </div>
+                            <!-- Tip 2 -->
+                            <div class="tip-item">
+                                <div class="tip-icon blue-bg">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                </div>
+                                <div class="tip-info-text">
+                                    <h5>แผนประหยัดรายเดือนสูงสุด</h5>
+                                    <p>ใช้จ่ายรอบคุ้มสุดยอดละ **333.33 บาท เพียง 5 วันต่อเดือน** (สัปดาห์ละครั้ง) คุณจะประหยัดเงินได้เต็ม **1,000 บาท/เดือน** ทันที</p>
+                                </div>
+                            </div>
+                            <!-- Tip 3 -->
+                            <div class="tip-item">
+                                <div class="tip-icon red-bg">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                </div>
+                                <div class="tip-info-text">
+                                    <h5>คำเตือนวงเงินละลาย! (No Rollover)</h5>
+                                    <p>วงเงินรัฐช่วยสูงสุด **1,000 บาทต่อเดือน** จะหมดอายุลง ณ สิ้นเดือนนั้นๆ **ไม่สะสมข้ามเดือน** ควรวางแผนสม่ำเสมอ</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Budget Simulation, History, Charts -->
+            <div class="grid-right flex-column">
+                
+                <!-- Monthly Progress & Chart Dashboard -->
+                <div class="glass-card chart-card">
+                    <div class="card-header">
+                        <div class="card-title-container">
+                            <span class="header-dot purple-dot"></span>
+                            <h2>สถิติการใช้งบประมาณรายเดือน (Analytics Dashboard)</h2>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Chart Area -->
+                        <div class="chart-container-wrapper">
+                            <canvas id="monthlyBudgetChart"></canvas>
+                        </div>
+                        
+                        <!-- Monthly Progress Lists -->
+                        <div class="monthly-progress-list">
+                            <h3>สัดส่วนการเคลมสิทธิประโยชน์รายเดือน (รัฐช่วยโควต้า 1,000.- / เดือน)</h3>
+                            
+                            <!-- June -->
+                            <div class="month-prog-item" id="month-june-progress">
+                                <div class="month-info-label">
+                                    <span class="month-name">มิถุนายน 2569</span>
+                                    <span class="month-status-text" id="june-percentage">รัฐช่วยแล้ว 0% (0 / 1,000 บาท)</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" id="june-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- July -->
+                            <div class="month-prog-item" id="month-july-progress">
+                                <div class="month-info-label">
+                                    <span class="month-name">กรกฎาคม 2569</span>
+                                    <span class="month-status-text" id="july-percentage">รัฐช่วยแล้ว 0% (0 / 1,000 บาท)</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" id="july-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- August -->
+                            <div class="month-prog-item" id="month-august-progress">
+                                <div class="month-info-label">
+                                    <span class="month-name">สิงหาคม 2569</span>
+                                    <span class="month-status-text" id="august-percentage">รัฐช่วยแล้ว 0% (0 / 1,000 บาท)</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" id="august-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- September -->
+                            <div class="month-prog-item" id="month-september-progress">
+                                <div class="month-info-label">
+                                    <span class="month-name">กันยายน 2569</span>
+                                    <span class="month-status-text" id="september-percentage">รัฐช่วยแล้ว 0% (0 / 1,000 บาท)</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" id="september-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation History Log -->
+                <div class="glass-card history-card" id="history-section">
+                    <div class="card-header">
+                        <div class="card-title-container">
+                            <span class="header-dot green-dot"></span>
+                            <h2>รายการใช้จ่ายจำลอง (Simulated Transactions)</h2>
+                        </div>
+                        <div class="history-controls">
+                            <button type="button" class="btn-secondary btn-sm" id="btn-clear-all">ล้างข้อมูลทั้งหมด</button>
+                            <button type="button" class="btn-secondary btn-sm" id="btn-load-demo">โหลดข้อมูลตัวอย่าง</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Add Custom Transaction Inline Form -->
+                        <form id="add-transaction-form" class="inline-add-form">
+                            <input type="text" id="tx-desc" placeholder="เช่น ช้อปร้านชำ, ซื้อข้าวมันไก่, ค่าแท็กซี่" required>
+                            <input type="number" id="tx-amount" min="0.01" step="0.01" placeholder="ยอดรวม (บาท)" required>
+                            <input type="date" id="tx-date" min="2026-06-01" max="2026-09-30" required>
+                            <button type="submit" class="btn-accent-sm">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                            </button>
+                        </form>
+
+                        <div class="filters-row">
+                            <span class="filter-label">กรองแสดงผล:</span>
+                            <div class="filter-btn-group">
+                                <button type="button" class="filter-btn active" data-month="all">ทั้งหมด</button>
+                                <button type="button" class="filter-btn" data-month="6">มิ.ย.</button>
+                                <button type="button" class="filter-btn" data-month="7">ก.ค.</button>
+                                <button type="button" class="filter-btn" data-month="8">ส.ค.</button>
+                                <button type="button" class="filter-btn" data-month="9">ก.ย.</button>
+                            </div>
+                        </div>
+
+                        <!-- Transactions List -->
+                        <div class="transactions-list-container">
+                            <table class="tx-table">
+                                <thead>
+                                    <tr>
+                                        <th>วันที่</th>
+                                        <th>รายการ</th>
+                                        <th class="text-right">ยอดรวมสินค้า</th>
+                                        <th class="text-right">รัฐช่วย (60%)</th>
+                                        <th class="text-right">จ่ายเอง (40%)</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tx-list-body">
+                                    <!-- Dynamic rows will be inserted here -->
+                                    <tr class="empty-row">
+                                        <td colspan="6" class="text-center">ยังไม่มีรายการจำลอง กรุณาคำนวณและเพิ่มรายการด้านบน หรือคลิกโหลดข้อมูลตัวอย่าง</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- Project FAQ / Information Guide -->
+        <section class="info-guide-section">
+            <h2 class="section-title">ข้อมูลเงื่อนไขและกฎเกณฑ์โครงการ "ไทยช่วยไทย พลัส 60/40"</h2>
+            <div class="info-grid">
+                
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="info-icon text-cyan"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                        <h3>รูปแบบการชำระเงิน</h3>
+                    </div>
+                    <p>สิทธิพิเศษนี้มีอัตราส่วนการจ่ายเงิน **60% (รัฐช่วยจ่าย)** และ **40% (ประชาชนจ่ายเอง)** ดำเนินการชำระเงินผ่านกระเป๋าเงินอิเล็กทรอนิกส์ **G-Wallet ในแอปพลิเคชัน "เป๋าตัง"** โดยต้องเติมเงินส่วน 40% ของตนเองเข้าระบบก่อนใช้สแกนผ่านร้านค้าถุงเงินเท่านั้น</p>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="info-icon text-purple"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <h3>การจำกัดสิทธิ์รายวัน & รายเดือน</h3>
+                    </div>
+                    <p>รัฐสนับสนุนเงินจ่ายสูงสุด **ไม่เกิน 200 บาทต่อวัน** และสูงสุด **ไม่เกิน 1,000 บาทต่อเดือน** (รวมวงเงินสะสมตลอดโครงการ 4 เดือนไม่เกิน 4,000 บาทต่อคน) โดยวงเงินรายเดือนจะไม่สามารถสะสมหรือโยกข้ามไปเดือนถัดไปได้ หากสิ้นเดือนแล้วเงินเหลือจะถูกตัดทิ้งทันที</p>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="info-icon text-orange"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <h3>สินค้าที่ไม่เข้าร่วมโครงการ</h3>
+                    </div>
+                    <p>ใช้ซื้อสินค้าและบริการทั่วไปได้ เช่น อาหาร เครื่องดื่ม และการขนส่งสาธารณะ แต่ **ไม่รวม** สินค้าประเภทอบายมุข เช่น เหล้า เบียร์ บุหรี่ สลากกินแบ่งรัฐบาล ค่าน้ำมันเชื้อเพลิง และค่าบริการอื่นๆ ที่ขัดต่อจุดประสงค์ของโครงการ</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>ออกแบบและพัฒนาเครื่องมือจำลองโครงการโดย Antigravity AI Code Assistant &copy; 2026</p>
+            <p class="footer-note">*ข้อมูลอ้างอิงและเงื่อนไขคำนวณตามจริงของโครงการรัฐบาลไทยช่วยไทยพลัส 60/40 ณ วันที่ 1 มิถุนายน 2569</p>
+        </footer>
+
+    </div>
+    
+    <!-- JS Logic -->
+    <script src="app.js?v=2"></script>
+</body>
+</html>

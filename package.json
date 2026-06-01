@@ -1,0 +1,18 @@
+{
+  "name": "thaijai-plus-calculator",
+  "version": "1.0.0",
+  "description": "เครื่องคำนวณและวางแผนงบประมาณอัจฉริยะ โครงการไทยช่วยไทย พลัส 60/40",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx -y serve .",
+    "start": "npx -y serve ."
+  },
+  "keywords": [
+    "thaijai",
+    "calculator",
+    "60-40",
+    "thailand"
+  ],
+  "author": "Antigravity AI",
+  "license": "ISC"
+}
